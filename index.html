@@ -13,6 +13,7 @@
     --ink:#221913;
     --persimmon:#DD5A35;
     --twine:#8C7A66;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   html, body {
     background: var(--vellum);
@@ -20,17 +21,20 @@
     font-family: 'Familjen Grotesk', -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    min-height: 100svh;
   }
 
+  /* HERO */
   header {
-    padding: 28px 20px 20px;
+    padding: 36px 20px 8px;
     text-align: center;
+    transition: opacity 400ms var(--ease), transform 400ms var(--ease);
   }
   header h1 {
     font-family: 'Boska', Georgia, serif;
     font-style: italic;
     font-weight: 500;
-    font-size: clamp(48px, 14vw, 64px);
+    font-size: clamp(52px, 16vw, 72px);
     letter-spacing: -0.03em;
     line-height: 1.0;
   }
@@ -38,71 +42,65 @@
   header .lede {
     font-family: 'Boska', Georgia, serif;
     font-style: italic;
-    font-size: 17px;
-    margin-top: 14px;
+    font-size: 18px;
+    margin-top: 16px;
     color: var(--ink);
-    opacity: 0.8;
+    opacity: 0.78;
+    line-height: 1.45;
   }
 
-  .steps {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    padding: 18px 16px 8px;
-    flex-wrap: nowrap;
-  }
-  .step {
-    flex: 1;
-    max-width: 110px;
-    background: transparent;
-    border: 1.5px solid var(--ink);
-    border-radius: 14px;
-    padding: 10px 6px 8px;
+  /* CALL-OUT (collapses when modal opens) */
+  .callout {
+    padding: 18px 20px 10px;
     text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-  }
-  .step.go { border-color: var(--persimmon); background: var(--persimmon); color: var(--vellum); }
-  .step .ico { font-size: 22px; line-height: 1; margin-bottom: 4px; }
-  .step .num {
-    font-size: 9px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    font-weight: 600;
-    opacity: 0.55;
-  }
-  .step .lbl {
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-  .step.go .num { opacity: 0.85; }
-
-  .arrow-down {
-    text-align: center;
-    margin-top: 12px;
-    font-size: 24px;
+    font-family: 'Boska', serif;
+    font-style: italic;
+    font-size: 22px;
     color: var(--persimmon);
-    animation: bounce 1.4s ease-in-out infinite;
+    transition: opacity 350ms var(--ease), max-height 400ms var(--ease), padding 400ms var(--ease);
+    overflow: hidden;
   }
-  @keyframes bounce {
+  .callout .arrow { display: block; margin-top: 6px; font-size: 28px; animation: bob 1.5s ease-in-out infinite; }
+  @keyframes bob {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(6px); }
+    50% { transform: translateY(8px); }
   }
 
+  /* IFRAME WINDOW — collapsed mode = just the upvote button */
   .frame-wrap {
-    width: 100vw;
-    height: 64vh;
-    overflow: auto;
-    -webkit-overflow-scrolling: touch;
     position: relative;
-    background: #fff;
-    border-top: 2px solid var(--ink);
-    border-bottom: 2px solid var(--ink);
-    margin-top: 8px;
+    margin: 4px auto 0;
+    background: var(--vellum);
+    overflow: hidden;
+    border: 3px solid var(--ink);
+    border-radius: 28px;
+    box-shadow: 0 8px 36px rgba(34,25,19,0.18), 0 2px 8px rgba(34,25,19,0.10);
+    width: 280px;
+    height: 300px;
+    transition:
+      width 460ms var(--ease),
+      height 460ms var(--ease),
+      border-radius 380ms var(--ease),
+      border-color 380ms var(--ease),
+      box-shadow 380ms var(--ease),
+      margin 380ms var(--ease);
+    will-change: width, height;
+  }
+  /* Tap-pulse halo to make the small frame feel button-like */
+  .frame-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 36px;
+    border: 2px solid var(--persimmon);
+    opacity: 0.5;
+    animation: halo 1.6s ease-in-out infinite;
+    pointer-events: none;
+    transition: opacity 280ms var(--ease);
+  }
+  @keyframes halo {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50%      { transform: scale(1.04); opacity: 0.15; }
   }
   .frame-wrap iframe {
     display: block;
@@ -111,8 +109,80 @@
     height: 2800px;
   }
 
+  /* Expanded mode = wrap grows to fill viewport area, scroll lives inside */
+  body.opened .frame-wrap {
+    width: 100vw;
+    height: 70vh;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    margin: 8px 0 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.opened .frame-wrap::before { opacity: 0; }
+  body.opened header {
+    padding-top: 16px;
+    padding-bottom: 0;
+    transform: translateY(0);
+  }
+  body.opened header h1 { font-size: clamp(36px, 11vw, 52px); transition: font-size 380ms var(--ease); }
+  body.opened header .lede { display: none; }
+  body.opened .callout {
+    max-height: 0;
+    padding: 0;
+    opacity: 0;
+  }
+  body.opened .post-tap {
+    opacity: 1;
+    max-height: 60px;
+    padding: 14px 20px 4px;
+  }
+
+  .post-tap {
+    text-align: center;
+    font-family: 'Familjen Grotesk', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--persimmon);
+    font-weight: 600;
+    text-transform: uppercase;
+    opacity: 0;
+    max-height: 0;
+    padding: 0 20px;
+    overflow: hidden;
+    transition: opacity 350ms var(--ease), max-height 400ms var(--ease), padding 400ms var(--ease);
+  }
+
+  /* FALLBACK — find form button */
+  .find-form {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--vellum);
+    border: 0;
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-family: 'Familjen Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    z-index: 50;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms var(--ease);
+  }
+  body.opened .find-form { opacity: 1; pointer-events: auto; }
+  .find-form:active { transform: translateX(-50%) scale(0.96); }
+
+  /* WHY/FALLBACK */
   .below {
-    padding: 18px 20px 28px;
+    padding: 22px 22px 64px;
     text-align: center;
   }
   .below .why {
@@ -124,8 +194,8 @@
   .below .why b { color: var(--ink); font-weight: 600; }
   .below .open-direct {
     display: inline-block;
-    font-size: 12px;
-    letter-spacing: 0.1em;
+    font-size: 11px;
+    letter-spacing: 0.16em;
     color: var(--persimmon);
     text-decoration: none;
     text-transform: uppercase;
@@ -134,16 +204,19 @@
     padding-bottom: 2px;
   }
 
-  /* Desktop: 1:1 view, no scroll fudging */
+  /* DESKTOP — render full layout 1:1 */
   @media (min-width: 1100px) {
     .frame-wrap {
-      height: auto;
-      max-width: 1280px;
+      width: 1280px;
+      height: 1600px;
+      border-radius: 0;
+      box-shadow: none;
       margin: 24px auto 0;
       overflow: hidden;
     }
-    .frame-wrap iframe { height: 1600px; }
-    .arrow-down { display: none; }
+    .frame-wrap::before { display: none; }
+    .callout, .post-tap, .find-form { display: none; }
+    header h1 { font-size: 88px; }
   }
 </style>
 </head>
@@ -151,28 +224,15 @@
 
 <header>
   <h1>Vote <em>Trippo</em><span class="dot">.</span></h1>
-  <p class="lede">Tap the orange ★ button. Email + 6-digit code. Done.</p>
+  <p class="lede">A 30-second favor. Tap the button below.</p>
 </header>
 
-<div class="steps">
-  <div class="step">
-    <div class="ico">★</div>
-    <div class="num">Step 1</div>
-    <div class="lbl">Upvote</div>
-  </div>
-  <div class="step">
-    <div class="ico">✉</div>
-    <div class="num">Step 2</div>
-    <div class="lbl">Email</div>
-  </div>
-  <div class="step go">
-    <div class="ico">✓</div>
-    <div class="num">Step 3</div>
-    <div class="lbl">Done</div>
-  </div>
+<div class="callout" id="callout">
+  Tap to upvote
+  <span class="arrow">↓</span>
 </div>
 
-<div class="arrow-down">↓</div>
+<p class="post-tap" id="postTap">Email + 6-digit code</p>
 
 <div class="frame-wrap" id="frameWrap">
   <iframe
@@ -185,30 +245,82 @@
 </div>
 
 <div class="below">
-  <p class="why">A 30-second favor. Trippo turns group chats into trip films <b>automatically</b>. Built in 30 hours for the Remy Hackathon.</p>
+  <p class="why">Trippo turns group chats into trip films <b>automatically</b>. Built in 30 hours for the Remy Hackathon.</p>
   <a class="open-direct" href="https://debut.msagent.ai/app/72fa2250-b245-40a2-8a4a-b43527105a1e" target="_blank" rel="noopener">Open in new tab →</a>
 </div>
 
-<script>
-  // Render iframe at desktop width (1280) so debut's responsive layout doesn't
-  // kick in (its mobile layout has a known bug that hides the upvote button).
-  // Then auto-scroll the wrapper so the upvote button appears front-and-center.
-  const wrap = document.getElementById('frameWrap');
-  const iframe = wrap.querySelector('iframe');
+<button class="find-form" id="findForm" type="button">★ Find Email / Code Box</button>
 
-  function focusUpvote() {
-    if (window.innerWidth >= 1100) return;
-    const wrapW = wrap.clientWidth;
-    wrap.scrollLeft = Math.max(0, 1280 - wrapW - 24);
-    wrap.scrollTop  = 130;
+<script>
+  // The upvote button on debut.msagent.ai is a JS-only button (no href).
+  // We can't forward a click into it cross-origin. What we *can* do:
+  //   1. Render debut's full desktop layout inside an iframe (forced 1280px wide
+  //      so its responsive bug doesn't hide the button).
+  //   2. Clip the iframe down to a 240×280 window framed exactly on the upvote
+  //      button — visually it feels like a solo button on our page.
+  //   3. When the user taps, the parent window blurs (cross-origin click
+  //      handed off to the iframe). On that signal, expand the wrap to fill
+  //      the viewport and scroll to where the sign-in modal sits.
+
+  const wrap     = document.getElementById('frameWrap');
+  const iframe   = wrap.querySelector('iframe');
+  const findBtn  = document.getElementById('findForm');
+
+  // Empirical button + form positions inside the 1280-wide layout
+  const BUTTON_CX  = 1170;   // upvote button center x
+  const BUTTON_CY  = 250;    // upvote button center y (within outer card)
+  const FORM_X     = 580;    // scroll-left to expose modal form panel
+  const FORM_Y     = 1100;
+
+  function isMobile() { return window.innerWidth < 1100; }
+
+  function pinUpvote() {
+    if (!isMobile()) return;
+    wrap.scrollLeft = BUTTON_CX - wrap.clientWidth  / 2;
+    wrap.scrollTop  = BUTTON_CY - wrap.clientHeight / 2;
   }
 
+  function pinForm() {
+    if (!isMobile()) return;
+    wrap.scrollLeft = FORM_X;
+    wrap.scrollTop  = FORM_Y;
+  }
+
+  function expandToModal() {
+    if (document.body.classList.contains('opened')) return;
+    document.body.classList.add('opened');
+    // Wait for the size transition to settle, then scroll inside the wrap
+    setTimeout(pinForm, 480);
+    setTimeout(pinForm, 1100); // re-pin in case modal animated in late
+  }
+
+  // Initial pin once iframe content has laid out
   iframe.addEventListener('load', () => {
-    setTimeout(focusUpvote, 350);
-    setTimeout(focusUpvote, 1200); // re-pin after lazy content shifts layout
+    setTimeout(pinUpvote, 200);
+    setTimeout(pinUpvote, 900);   // re-pin if late layout shifts content
   });
-  window.addEventListener('resize', focusUpvote);
-  window.addEventListener('orientationchange', focusUpvote);
+  window.addEventListener('resize', () => {
+    if (document.body.classList.contains('opened')) pinForm();
+    else pinUpvote();
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (document.body.classList.contains('opened')) pinForm();
+      else pinUpvote();
+    }, 250);
+  });
+
+  // Manual fallback button
+  findBtn.addEventListener('click', pinForm);
+
+  // Auto-detect: parent window loses focus when user clicks inside the
+  // cross-origin iframe. First blur = upvote button tap → expand + scroll.
+  let firstBlur = false;
+  window.addEventListener('blur', () => {
+    if (firstBlur || !isMobile()) return;
+    firstBlur = true;
+    setTimeout(expandToModal, 80);
+  });
 </script>
 
 </body>
