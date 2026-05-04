@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vote Trippo</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=boska@500,500i&f[]=familjen-grotesk@500,600&display=swap">
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --vellum:#F4ECDD;
+    --ink:#221913;
+    --persimmon:#DD5A35;
+    --twine:#8C7A66;
+  }
+  html, body {
+    background: var(--vellum);
+    color: var(--ink);
+    font-family: 'Familjen Grotesk', -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  header {
+    padding: 28px 20px 20px;
+    text-align: center;
+  }
+  header h1 {
+    font-family: 'Boska', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(48px, 14vw, 64px);
+    letter-spacing: -0.03em;
+    line-height: 1.0;
+  }
+  header h1 .dot { color: var(--persimmon); }
+  header .lede {
+    font-family: 'Boska', Georgia, serif;
+    font-style: italic;
+    font-size: 17px;
+    margin-top: 14px;
+    color: var(--ink);
+    opacity: 0.8;
+  }
+
+  .steps {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    padding: 18px 16px 8px;
+    flex-wrap: nowrap;
+  }
+  .step {
+    flex: 1;
+    max-width: 110px;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    border-radius: 14px;
+    padding: 10px 6px 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .step.go { border-color: var(--persimmon); background: var(--persimmon); color: var(--vellum); }
+  .step .ico { font-size: 22px; line-height: 1; margin-bottom: 4px; }
+  .step .num {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    opacity: 0.55;
+  }
+  .step .lbl {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .step.go .num { opacity: 0.85; }
+
+  .arrow-down {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 24px;
+    color: var(--persimmon);
+    animation: bounce 1.4s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  .frame-wrap {
+    width: 100vw;
+    height: 64vh;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+    background: #fff;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    margin-top: 8px;
+  }
+  .frame-wrap iframe {
+    display: block;
+    border: 0;
+    width: 1280px;
+    height: 2800px;
+  }
+
+  .below {
+    padding: 18px 20px 28px;
+    text-align: center;
+  }
+  .below .why {
+    font-size: 13px;
+    color: var(--twine);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .below .why b { color: var(--ink); font-weight: 600; }
+  .below .open-direct {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--persimmon);
+    text-decoration: none;
+    text-transform: uppercase;
+    font-weight: 600;
+    border-bottom: 1px solid var(--persimmon);
+    padding-bottom: 2px;
+  }
+
+  /* Desktop: 1:1 view, no scroll fudging */
+  @media (min-width: 1100px) {
+    .frame-wrap {
+      height: auto;
+      max-width: 1280px;
+      margin: 24px auto 0;
+      overflow: hidden;
+    }
+    .frame-wrap iframe { height: 1600px; }
+    .arrow-down { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vote <em>Trippo</em><span class="dot">.</span></h1>
+  <p class="lede">Tap the orange ★ button. Email + 6-digit code. Done.</p>
+</header>
+
+<div class="steps">
+  <div class="step">
+    <div class="ico">★</div>
+    <div class="num">Step 1</div>
+    <div class="lbl">Upvote</div>
+  </div>
+  <div class="step">
+    <div class="ico">✉</div>
+    <div class="num">Step 2</div>
+    <div class="lbl">Email</div>
+  </div>
+  <div class="step go">
+    <div class="ico">✓</div>
+    <div class="num">Step 3</div>
+    <div class="lbl">Done</div>
+  </div>
+</div>
+
+<div class="arrow-down">↓</div>
+
+<div class="frame-wrap" id="frameWrap">
+  <iframe
+    src="https://debut.msagent.ai/app/72fa2250-b245-40a2-8a4a-b43527105a1e"
+    title="debut: Trippo"
+    sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-storage-access-by-user-activation"
+    allow="storage-access"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+</div>
+
+<div class="below">
+  <p class="why">A 30-second favor. Trippo turns group chats into trip films <b>automatically</b>. Built in 30 hours for the Remy Hackathon.</p>
+  <a class="open-direct" href="https://debut.msagent.ai/app/72fa2250-b245-40a2-8a4a-b43527105a1e" target="_blank" rel="noopener">Open in new tab →</a>
+</div>
+
+<script>
+  // Render iframe at desktop width (1280) so debut's responsive layout doesn't
+  // kick in (its mobile layout has a known bug that hides the upvote button).
+  // Then auto-scroll the wrapper so the upvote button appears front-and-center.
+  const wrap = document.getElementById('frameWrap');
+  const iframe = wrap.querySelector('iframe');
+
+  function focusUpvote() {
+    if (window.innerWidth >= 1100) return;
+    const wrapW = wrap.clientWidth;
+    wrap.scrollLeft = Math.max(0, 1280 - wrapW - 24);
+    wrap.scrollTop  = 130;
+  }
+
+  iframe.addEventListener('load', () => {
+    setTimeout(focusUpvote, 350);
+    setTimeout(focusUpvote, 1200); // re-pin after lazy content shifts layout
+  });
+  window.addEventListener('resize', focusUpvote);
+  window.addEventListener('orientationchange', focusUpvote);
+</script>
+
+</body>
+</html>
